@@ -10,6 +10,13 @@ from pytensor.tensor.linalg.dtype_utils import linalg_output_dtype
 from pytensor.tensor.type import matrix
 
 
+def _numpy_matrix_inverse(x):
+    """Use the declared LAPACK dtype for NumPy's batched inverse."""
+    if x.dtype.kind in "biu":
+        x = x.astype(linalg_output_dtype(x.dtype), copy=False)
+    return np.linalg.inv(x)
+
+
 class MatrixPinv(Op):
     __props__ = ("hermitian",)
     gufunc_signature = "(m,n)->(n,m)"
@@ -30,6 +37,8 @@ class MatrixPinv(Op):
     def perform(self, node, inputs, outputs):
         (x,) = inputs
         (z,) = outputs
+        if x.dtype.kind in "biu":
+            x = x.astype(node.outputs[0].dtype, copy=False)
         z[0] = np.linalg.pinv(x, hermitian=self.hermitian)
 
     def pullback(self, inputs, outputs, g_outputs):
@@ -97,7 +106,7 @@ class MatrixInverse(Op):
 
     __props__ = ()
     gufunc_signature = "(m,m)->(m,m)"
-    gufunc_spec = ("numpy.linalg.inv", 1, 1)
+    gufunc_spec = ("pytensor.tensor.linalg.inverse._numpy_matrix_inverse", 1, 1)
 
     def __init__(self):
         pass
@@ -111,7 +120,7 @@ class MatrixInverse(Op):
     def perform(self, node, inputs, outputs):
         (x,) = inputs
         (z,) = outputs
-        z[0] = np.linalg.inv(x)
+        z[0] = _numpy_matrix_inverse(x)
 
     def pullback(self, inputs, outputs, g_outputs):
         r"""The gradient function should return

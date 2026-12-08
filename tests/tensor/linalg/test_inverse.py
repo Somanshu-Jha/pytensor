@@ -3,6 +3,7 @@ import pytest
 
 import pytensor
 from pytensor import function
+from pytensor.compile.mode import Mode
 from pytensor.configdefaults import config
 from pytensor.graph.replace import clone_replace
 from pytensor.tensor.basic import arange
@@ -20,6 +21,30 @@ from tests.test_rop import break_op
 
 
 pytestmark = pytest.mark.filterwarnings("error:matrix_dot is deprecated:FutureWarning")
+
+
+@pytest.mark.parametrize(
+    "op, numpy_op",
+    [(matrix_inverse, np.linalg.inv), (pinv, np.linalg.pinv)],
+    ids=["inv", "pinv"],
+)
+@pytest.mark.parametrize("dtype", ["bool", "int8", "uint16"])
+@pytest.mark.parametrize("constant", [False, True], ids=["symbolic", "constant"])
+def test_inverse_discrete_dtype(op, numpy_op, dtype, constant):
+    data = np.array([[[1, 1], [1, 0]], [[0, 1], [1, 1]]], dtype=dtype)
+    x = data if constant else tensor3("x", dtype=dtype)
+    outputs = [op(x), op(x[0])]
+    inputs, values = ([], []) if constant else ([x], [data])
+
+    with config.change_flags(on_opt_error="raise"):
+        f = function(inputs, outputs, mode=Mode(linker="py", optimizer="fast_compile"))
+
+    expected = numpy_op(data.astype("float32"))
+    for output, result, reference in zip(
+        outputs, f(*values), [expected, expected[0]], strict=True
+    ):
+        assert output.dtype == result.dtype == "float32"
+        np.testing.assert_allclose(result, reference, rtol=1e-6, atol=1e-7)
 
 
 def test_pseudoinverse_correctness():
