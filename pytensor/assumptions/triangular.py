@@ -9,6 +9,7 @@ from pytensor.assumptions.core import (
     UPPER_TRIANGULAR,
     FactState,
     all_inputs_have_key,
+    all_square_inputs_have_key,
     propagate_first,
     register_assumption,
     true_if,
@@ -80,14 +81,14 @@ def _alloc_diag_upper(key, op, feature, fgraph, node, input_states):
 
 register_assumption(LOWER_TRIANGULAR, Alloc)(alloc_has_zero_off_diagonal)
 register_assumption(UPPER_TRIANGULAR, Alloc)(alloc_has_zero_off_diagonal)
-register_assumption(LOWER_TRIANGULAR, BlockDiagonal)(all_inputs_have_key)
-register_assumption(UPPER_TRIANGULAR, BlockDiagonal)(all_inputs_have_key)
+register_assumption(LOWER_TRIANGULAR, BlockDiagonal)(all_square_inputs_have_key)
+register_assumption(UPPER_TRIANGULAR, BlockDiagonal)(all_square_inputs_have_key)
 register_assumption(LOWER_TRIANGULAR, MatrixInverse)(propagate_first)
 register_assumption(UPPER_TRIANGULAR, MatrixInverse)(propagate_first)
 register_assumption(LOWER_TRIANGULAR, Dot)(all_inputs_have_key)
 register_assumption(UPPER_TRIANGULAR, Dot)(all_inputs_have_key)
-register_assumption(LOWER_TRIANGULAR, KroneckerProduct)(all_inputs_have_key)
-register_assumption(UPPER_TRIANGULAR, KroneckerProduct)(all_inputs_have_key)
+register_assumption(LOWER_TRIANGULAR, KroneckerProduct)(all_square_inputs_have_key)
+register_assumption(UPPER_TRIANGULAR, KroneckerProduct)(all_square_inputs_have_key)
 register_assumption(LOWER_TRIANGULAR, Sqrtm)(propagate_first)
 register_assumption(UPPER_TRIANGULAR, Sqrtm)(propagate_first)
 register_assumption(LOWER_TRIANGULAR, Subtensor)(subtensor_propagates_matrix_property)

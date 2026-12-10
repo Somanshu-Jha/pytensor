@@ -6,6 +6,7 @@ import scipy
 
 from pytensor import function
 from pytensor import tensor as pt
+from pytensor.compile.mode import Mode
 from pytensor.configdefaults import config
 from pytensor.graph.basic import equal_computations
 from pytensor.tensor import TensorVariable
@@ -294,3 +295,23 @@ class TestLUSolve(utt.InferShapeTester):
             solve(A, b, b_ndim=1).eval({A: A_test, b: b_test}),
             rtol=1e-9 if config.floatX == "float64" else 1e-5,
         )
+
+
+def test_solve_rectangular_block_diag_and_kron_matches_unoptimized():
+    x_bd = pt.matrix("x_bd", dtype="float64", shape=(3, 2))
+    a_bd = pt.eye(4) + pt.linalg.block_diag(pt.eye(1, 2), x_bd * pt.eye(3, 2))
+    sol_bd = solve(a_bd, pt.ones(4))
+
+    f_unopt_bd = function([x_bd], sol_bd, mode=Mode("py", None))
+    f_opt_bd = function([x_bd], sol_bd, mode=Mode("py", "fast_run"))
+    x_bd_val = np.ones((3, 2))
+    np.testing.assert_allclose(f_opt_bd(x_bd_val), f_unopt_bd(x_bd_val))
+
+    x_kron = pt.matrix("x_kron", dtype="float64", shape=(2, 3))
+    a_kron = pt.eye(6) + pt.linalg.kron(pt.eye(3, 2), x_kron * pt.eye(2, 3))
+    sol_kron = solve(a_kron, pt.ones(6))
+
+    f_unopt_kron = function([x_kron], sol_kron, mode=Mode("py", None))
+    f_opt_kron = function([x_kron], sol_kron, mode=Mode("py", "fast_run"))
+    x_kron_val = np.ones((2, 3))
+    np.testing.assert_allclose(f_opt_kron(x_kron_val), f_unopt_kron(x_kron_val))

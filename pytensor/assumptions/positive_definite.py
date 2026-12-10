@@ -2,7 +2,7 @@ from pytensor.assumptions.alloc import alloc_diag_rule, eye_identity_rule
 from pytensor.assumptions.core import (
     POSITIVE_DEFINITE,
     FactState,
-    all_inputs_have_key,
+    all_non_rectangular_inputs_have_key,
     propagate_first,
     register_assumption,
     register_client_inference,
@@ -43,9 +43,13 @@ def _alloc_diag(key, op, feature, fgraph, node, input_states):
     return true_if(_is_provably_positive(diag_values))
 
 
-register_assumption(POSITIVE_DEFINITE, BlockDiagonal)(all_inputs_have_key)
+register_assumption(POSITIVE_DEFINITE, BlockDiagonal)(
+    all_non_rectangular_inputs_have_key
+)
 register_assumption(POSITIVE_DEFINITE, MatrixInverse)(propagate_first)
-register_assumption(POSITIVE_DEFINITE, KroneckerProduct)(all_inputs_have_key)
+register_assumption(POSITIVE_DEFINITE, KroneckerProduct)(
+    all_non_rectangular_inputs_have_key
+)
 register_assumption(POSITIVE_DEFINITE, Sqrtm)(propagate_first)
 register_assumption(POSITIVE_DEFINITE, Subtensor)(subtensor_propagates_matrix_property)
 

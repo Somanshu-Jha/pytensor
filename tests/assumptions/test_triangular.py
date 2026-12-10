@@ -242,3 +242,54 @@ def test_lu_solve_factor_is_unknown_triangular():
     _, af = make_fgraph(pt.linalg.lu_solve((lu, pivots), b))
     assert af.get(lu, LOWER_TRIANGULAR) == FactState.UNKNOWN
     assert af.get(lu, UPPER_TRIANGULAR) == FactState.UNKNOWN
+
+
+@pytest.mark.parametrize("key", [LOWER_TRIANGULAR, UPPER_TRIANGULAR])
+def test_block_diag_with_rectangular_or_symbolic_inputs_is_unknown_triangular(key):
+    x = pt.matrix("x", shape=(3, 2))
+    bd_rect = pt.linalg.block_diag(pt.eye(1, 2), x * pt.eye(3, 2))
+    _, af_rect = make_fgraph(bd_rect)
+    assert af_rect.get(bd_rect, key) == FactState.UNKNOWN
+
+    n, m = pt.iscalar("n"), pt.iscalar("m")
+    bd_sym = pt.linalg.block_diag(pt.eye(n, m), pt.eye(2))
+    _, af_sym = make_fgraph(bd_sym)
+    assert af_sym.get(bd_sym, key) == FactState.UNKNOWN
+
+
+@pytest.mark.parametrize("key", [LOWER_TRIANGULAR, UPPER_TRIANGULAR])
+def test_kron_with_rectangular_or_symbolic_inputs_is_unknown_triangular(key):
+    x = pt.matrix("x", shape=(3, 2))
+    k_rect = pt.linalg.kron(pt.eye(2, 3), x * pt.eye(3, 2))
+    _, af_rect = make_fgraph(k_rect)
+    assert af_rect.get(k_rect, key) == FactState.UNKNOWN
+
+    n, m = pt.iscalar("n"), pt.iscalar("m")
+    k_sym = pt.linalg.kron(pt.eye(n, m), pt.eye(2))
+    _, af_sym = make_fgraph(k_sym)
+    assert af_sym.get(k_sym, key) == FactState.UNKNOWN
+
+
+def test_block_diag_and_kron_of_dynamic_diagonal_remain_triangular():
+    v1, v2 = pt.vector("v1"), pt.vector("v2")
+    bd = pt.linalg.block_diag(pt.diag(v1), pt.diag(v2))
+    k = pt.linalg.kron(pt.diag(v1), pt.diag(v2))
+    _, af = make_fgraph(bd, k)
+    for var in (bd, k):
+        assert af.check(var, LOWER_TRIANGULAR)
+        assert af.check(var, UPPER_TRIANGULAR)
+
+
+def test_block_diag_and_kron_reject_non_square_for_square_only_keys():
+    from pytensor.assumptions import SYMMETRIC
+
+    rect = assume(pt.matrix("rect", shape=(3, 2)), symmetric=True)
+    bd = pt.linalg.block_diag(rect, pt.eye(2))
+    k_rect = pt.linalg.kron(rect, pt.eye(2))
+    k_vec = pt.linalg.kron(
+        assume(pt.vector("v", shape=(3,)), symmetric=False), pt.eye(2)
+    )
+    _, af = make_fgraph(bd, k_rect, k_vec)
+    assert af.get(bd, SYMMETRIC) == FactState.UNKNOWN
+    assert af.get(k_rect, SYMMETRIC) == FactState.UNKNOWN
+    assert af.get(k_vec, SYMMETRIC) == FactState.UNKNOWN

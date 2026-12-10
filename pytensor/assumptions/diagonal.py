@@ -10,6 +10,7 @@ from pytensor.assumptions.core import (
     ORTHOGONAL,
     FactState,
     all_inputs_have_key,
+    all_non_rectangular_inputs_have_key,
     propagate_first,
     register_assumption,
     register_constant_inference,
@@ -105,10 +106,10 @@ register_assumption(DIAGONAL, Eye)(eye_zero_or_identity_rule)
 register_assumption(DIAGONAL, AllocDiag)(alloc_diag_has_zero_off_diagonal)
 register_assumption(DIAGONAL, Alloc)(alloc_has_zero_off_diagonal)
 register_assumption(DIAGONAL, Cholesky)(propagate_first)
-register_assumption(DIAGONAL, BlockDiagonal)(all_inputs_have_key)
+register_assumption(DIAGONAL, BlockDiagonal)(all_non_rectangular_inputs_have_key)
 register_assumption(DIAGONAL, MatrixInverse)(propagate_first)
 register_assumption(DIAGONAL, MatrixPinv)(propagate_first)
-register_assumption(DIAGONAL, KroneckerProduct)(all_inputs_have_key)
+register_assumption(DIAGONAL, KroneckerProduct)(all_non_rectangular_inputs_have_key)
 register_assumption(DIAGONAL, Sqrtm)(propagate_first)
 register_assumption(DIAGONAL, Dot)(all_inputs_have_key)
 register_assumption(DIAGONAL, Subtensor)(subtensor_propagates_matrix_property)

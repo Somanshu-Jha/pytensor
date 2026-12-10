@@ -3,6 +3,7 @@ from pytensor.assumptions.core import (
     ORTHOGONAL,
     FactState,
     all_inputs_have_key,
+    all_non_rectangular_inputs_have_key,
     propagate_first,
     register_assumption,
 )
@@ -23,7 +24,7 @@ from pytensor.tensor.subtensor import Subtensor
 register_assumption(ORTHOGONAL, Eye)(eye_identity_rule)
 register_assumption(ORTHOGONAL, MatrixInverse)(propagate_first)
 register_assumption(ORTHOGONAL, MatrixPinv)(propagate_first)
-register_assumption(ORTHOGONAL, BlockDiagonal)(all_inputs_have_key)
+register_assumption(ORTHOGONAL, BlockDiagonal)(all_non_rectangular_inputs_have_key)
 register_assumption(ORTHOGONAL, Subtensor)(subtensor_propagates_matrix_property)
 # The orthogonal group is closed under matmul: (A B)ᵀ (A B) = Bᵀ AᵀA B = I.
 register_assumption(ORTHOGONAL, Dot)(all_inputs_have_key)

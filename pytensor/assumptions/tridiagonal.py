@@ -10,7 +10,7 @@ from pytensor.assumptions.alloc import (
 from pytensor.assumptions.core import (
     TRIDIAGONAL,
     FactState,
-    all_inputs_have_key,
+    all_non_rectangular_inputs_have_key,
     propagate_first,
     register_assumption,
     register_constant_inference,
@@ -88,7 +88,7 @@ def _alloc_tridiagonal(key, op, feature, fgraph, node, input_states):
 
 
 # Blocks sit on the diagonal, so block_diag preserves the bandwidth of its blocks
-register_assumption(TRIDIAGONAL, BlockDiagonal)(all_inputs_have_key)
+register_assumption(TRIDIAGONAL, BlockDiagonal)(all_non_rectangular_inputs_have_key)
 # The Cholesky factor of a tridiagonal matrix is bidiagonal
 register_assumption(TRIDIAGONAL, Cholesky)(propagate_first)
 register_assumption(TRIDIAGONAL, Subtensor)(subtensor_propagates_matrix_property)

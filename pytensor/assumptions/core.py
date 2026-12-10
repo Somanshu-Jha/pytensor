@@ -671,6 +671,42 @@ def all_inputs_have_key(
     return true_if(all(s is FactState.TRUE for s in input_states))
 
 
+def _has_square_matrix_shape(var: Any, *, allow_symbolic: bool) -> bool:
+    shape = getattr(var.type, "shape", ())
+    if len(shape) < 2:
+        return False
+    rows, cols = shape[-2:]
+    if rows is None or cols is None:
+        return allow_symbolic
+    return rows == cols
+
+
+def _all_square_inputs_have_key(
+    input_states, node, *, allow_symbolic: bool
+) -> list[FactState]:
+    return true_if(
+        all(
+            s is FactState.TRUE
+            and _has_square_matrix_shape(inp, allow_symbolic=allow_symbolic)
+            for inp, s in zip(node.inputs, input_states, strict=True)
+        )
+    )
+
+
+def all_square_inputs_have_key(
+    key, op, feature, fgraph, node, input_states
+) -> list[FactState]:
+    """Output inherits the assumption iff every input has it and known square matrix shape."""
+    return _all_square_inputs_have_key(input_states, node, allow_symbolic=False)
+
+
+def all_non_rectangular_inputs_have_key(
+    key, op, feature, fgraph, node, input_states
+) -> list[FactState]:
+    """Output inherits the assumption iff every input has it and is not provably rectangular."""
+    return _all_square_inputs_have_key(input_states, node, allow_symbolic=True)
+
+
 def check_assumption(
     fgraph: FunctionGraph | None, var: Any, key: AssumptionKey
 ) -> bool:

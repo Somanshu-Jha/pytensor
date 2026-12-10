@@ -5,6 +5,7 @@ from pytensor.assumptions.core import (
     PERMUTATION,
     FactState,
     all_inputs_have_key,
+    all_non_rectangular_inputs_have_key,
     propagate_first,
     register_assumption,
     register_constant_inference,
@@ -65,8 +66,8 @@ register_assumption(PERMUTATION, Eye)(eye_identity_rule)
 register_assumption(PERMUTATION, Dot)(all_inputs_have_key)
 register_assumption(PERMUTATION, MatrixInverse)(propagate_first)
 register_assumption(PERMUTATION, MatrixPinv)(propagate_first)
-register_assumption(PERMUTATION, BlockDiagonal)(all_inputs_have_key)
-register_assumption(PERMUTATION, KroneckerProduct)(all_inputs_have_key)
+register_assumption(PERMUTATION, BlockDiagonal)(all_non_rectangular_inputs_have_key)
+register_assumption(PERMUTATION, KroneckerProduct)(all_non_rectangular_inputs_have_key)
 register_assumption(PERMUTATION, Subtensor)(subtensor_propagates_matrix_property)
 
 

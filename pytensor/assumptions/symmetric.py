@@ -6,7 +6,7 @@ from pytensor.assumptions.alloc import (
 from pytensor.assumptions.core import (
     SYMMETRIC,
     FactState,
-    all_inputs_have_key,
+    all_non_rectangular_inputs_have_key,
     propagate_first,
     register_assumption,
     register_client_inference,
@@ -50,10 +50,10 @@ def _preserves_symmetry_under_broadcast(inp, feature) -> bool:
 register_assumption(SYMMETRIC, Eye)(eye_zero_or_identity_rule)
 register_assumption(SYMMETRIC, AllocDiag)(alloc_diag_has_zero_off_diagonal)
 register_assumption(SYMMETRIC, Alloc)(alloc_is_symmetric)
-register_assumption(SYMMETRIC, BlockDiagonal)(all_inputs_have_key)
+register_assumption(SYMMETRIC, BlockDiagonal)(all_non_rectangular_inputs_have_key)
 register_assumption(SYMMETRIC, MatrixInverse)(propagate_first)
 register_assumption(SYMMETRIC, MatrixPinv)(propagate_first)
-register_assumption(SYMMETRIC, KroneckerProduct)(all_inputs_have_key)
+register_assumption(SYMMETRIC, KroneckerProduct)(all_non_rectangular_inputs_have_key)
 register_assumption(SYMMETRIC, Sqrtm)(propagate_first)
 register_assumption(SYMMETRIC, Subtensor)(subtensor_propagates_matrix_property)
 
